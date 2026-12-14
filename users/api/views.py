@@ -1,0 +1,31 @@
+from rest_framework import permissions
+from rest_framework.authtoken.models import Token
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from users.api.serializers import RegistrationSerializer
+
+
+class RegistrationView(APIView):
+    """Register a user and return an authentication token and user data."""
+
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        data = request.data
+        serializer = RegistrationSerializer(data=data)
+
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+
+        token, _ = Token.objects.get_or_create(user=user)
+
+        return Response(
+            {
+                "token": token.key,
+                "username": user.username,
+                "email": user.email,
+                "user_id": user.id,
+            },
+            status=201,
+        )
