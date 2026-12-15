@@ -18,7 +18,7 @@ class RegistrationAPITestCase(APITestCase):
         }
 
     def test_registration_with_valid_data(self):
-        response = self.client.post(self.url, self.registration_data, format="json")
+        response = self.client.post(self.url, self.registration_data)
 
         self.assertEqual(
             response.status_code, status.HTTP_201_CREATED, msg=response.data
@@ -35,7 +35,7 @@ class RegistrationAPITestCase(APITestCase):
     def test_registration_with_mismatched_passwords(self):
         self.registration_data["repeated_password"] = "wrongPassword"
 
-        response = self.client.post(self.url, self.registration_data, format="json")
+        response = self.client.post(self.url, self.registration_data)
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
@@ -44,11 +44,9 @@ class RegistrationAPITestCase(APITestCase):
             **self.registration_data,
             "email": "additionalexample@mail.de",
         }
-        self.client.post(self.url, self.registration_data, format="json")
+        self.client.post(self.url, self.registration_data)
 
-        response = self.client.post(
-            self.url, additional_registration_data, format="json"
-        )
+        response = self.client.post(self.url, additional_registration_data)
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
@@ -57,10 +55,8 @@ class RegistrationAPITestCase(APITestCase):
             **self.registration_data,
             "username": "additionalExampleUsername",
         }
-        self.client.post(self.url, self.registration_data, format="json")
+        self.client.post(self.url, self.registration_data)
 
-        response = self.client.post(
-            self.url, additional_registration_data, format="json"
-        )
+        response = self.client.post(self.url, additional_registration_data)
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
