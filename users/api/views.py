@@ -1,10 +1,16 @@
 from django.contrib.auth import authenticate
 from rest_framework import permissions
 from rest_framework.authtoken.models import Token
+from rest_framework.generics import RetrieveUpdateAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from users.api.serializers import LoginSerializer, RegistrationSerializer
+from users.api.serializers import (
+    LoginSerializer,
+    ProfileSerializer,
+    RegistrationSerializer,
+)
+from users.models import User
 
 
 class RegistrationView(APIView):
@@ -52,3 +58,9 @@ class LoginView(APIView):
             },
             status=200,
         )
+
+
+class ProfileRetrieveUpdateView(RetrieveUpdateAPIView):
+    queryset = User.objects.all()
+    serializer_class = ProfileSerializer
+    
