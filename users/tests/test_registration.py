@@ -1,5 +1,6 @@
 from django.urls import reverse
 from rest_framework import status
+from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
 from users.models import User
@@ -17,14 +18,19 @@ class RegistrationAPITestCase(APITestCase):
         }
 
     def test_registration_with_valid_data(self):
-
         response = self.client.post(self.url, self.registration_data, format="json")
 
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(response.data["username"], self.registration_data["username"])
-        self.assertEqual(response.data["email"], self.registration_data["email"])
-        self.assertIn("token", response.data)
-        self.assertIn("user_id", response.data)
+        self.assertEqual(
+            response.status_code, status.HTTP_201_CREATED, msg=response.data
+        )
+
+        user = User.objects.get(username=self.registration_data["username"])
+        token = Token.objects.get(user_id=user.id)
+
+        self.assertEqual(response.data["username"], user.username)
+        self.assertEqual(response.data["email"], user.email)
+        self.assertEqual(response.data["user_id"], user.id)
+        self.assertEqual(response.data["token"], token.key)
 
     def test_registration_with_mismatched_passwords(self):
         self.registration_data["repeated_password"] = "wrongPassword"
