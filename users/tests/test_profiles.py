@@ -22,7 +22,7 @@ class ProfileAPITestCase(APITestCase):
 
         self.user_data = User.objects.create_user(**user_data)
 
-        self.url = reverse("profile", kwargs={"pk": user_data.id})
+        self.url = reverse("profile", kwargs={"pk": self.user_data.id})
 
     def authenticate_user(self):
         authenticated_user_data = {
@@ -45,14 +45,14 @@ class ProfileAPITestCase(APITestCase):
             "username": self.user_data.username,
             "first_name": self.user_data.first_name,
             "last_name": self.user_data.last_name,
-            "file": self.user_data.file,
+            "file": f"http://testserver{self.user_data.file.url}",
             "location": self.user_data.location,
             "tel": self.user_data.tel,
             "description": self.user_data.description,
             "working_hours": self.user_data.working_hours,
             "type": self.user_data.type,
             "email": self.user_data.email,
-            "created_at": self.user_data.created_at,
+            "created_at": self.user_data.date_joined.isoformat().replace("+00:00", "Z"),
         }
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
