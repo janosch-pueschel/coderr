@@ -1,7 +1,6 @@
-from django.contrib.auth import authenticate
 from rest_framework import permissions
 from rest_framework.authtoken.models import Token
-from rest_framework.generics import RetrieveUpdateAPIView
+from rest_framework.generics import ListAPIView, RetrieveUpdateAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -67,3 +66,11 @@ class ProfileRetrieveUpdateView(RetrieveUpdateAPIView):
     permission_classes = [permissions.IsAuthenticated, IsProfileOwnerOrReadOnly]
 
     http_method_names = ["get", "patch"]
+
+
+class ProfilesListAPIView(ListAPIView):
+    serializer_class = ProfileSerializer
+
+    def get_queryset(self):
+        user_type = self.kwargs["queryset_filter"]
+        return User.objects.filter(type=user_type)
