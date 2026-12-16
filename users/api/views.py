@@ -5,6 +5,7 @@ from rest_framework.generics import RetrieveUpdateAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from users.api.permissions import IsProfileOwnerOrReadOnly
 from users.api.serializers import (
     LoginSerializer,
     ProfileSerializer,
@@ -63,4 +64,6 @@ class LoginView(APIView):
 class ProfileRetrieveUpdateView(RetrieveUpdateAPIView):
     queryset = User.objects.all()
     serializer_class = ProfileSerializer
-    
+    permission_classes = [permissions.IsAuthenticated, IsProfileOwnerOrReadOnly]
+
+    http_method_names = ["get", "patch"]
