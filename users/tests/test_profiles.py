@@ -1,22 +1,24 @@
 from django.urls import reverse
 from rest_framework import status
-from rest_framework.test import APIClient, APITestCase
+from rest_framework.test import APITestCase
+from .data import users_data
 
 from users.models import User
 
 
-def authenticate_user(client):
-    authenticated_user_data = {
-        "username": "exampleUsername",
-        "email": "example@mail.de",
-        "password": "examplePassword",
-        "type": "customer",
-    }
+def authenticate_user(client, user=None):
+    if user is None:
+        user_data = {
+            "username": "exampleUsername",
+            "email": "example@mail.de",
+            "password": "examplePassword",
+            "type": "customer",
+        }
 
-    authenticated_user = User.objects.create_user(**authenticated_user_data)
-    client.force_authenticate(user=authenticated_user)
+        user = User.objects.create_user(**user_data)
 
-    return authenticated_user
+    client.force_authenticate(user=user)
+    return user
 
 
 def create_test_user():
@@ -143,3 +145,63 @@ class ProfileUpdateAPITestCase(APITestCase):
         response = self.client.patch(url, self.update_user_data)
 
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+
+class ProfileListAPITestCase(APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.users = []
+
+        for user_data in users_data:
+            user = User.objects.create_user(**user_data)
+
+            cls.users.append(user)
+
+    def setUp(self):
+        pass
+
+    def test_get_business_profiles_list_with_auth(self):
+        url = reverse("business-profiles")
+        authenticate_user(self.client, user=self.users[0])
+        expected_response_data_ids = [
+            user.id for user in self.users if user.type == "business"
+        ]
+
+        response = self.client.get(url)
+
+        response_data_ids = [user["user"] for user in response.data]
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertCountEqual(response_data_ids, expected_response_data_ids)
+        for user in response.data:
+            self.assertEqual(user["type"], "business")
+
+    def test_get_business_profiles_list_without_auth(self):
+        url = reverse("business-profiles")
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_get_customer_profiles_list_with_auth(self):
+        url = reverse("customer-profiles")
+        authenticate_user(self.client, user=self.users[0])
+        expected_response_data_ids = [
+            user.id for user in self.users if user.type == "customer"
+        ]
+
+        response = self.client.get(url)
+
+        response_data_ids = [user["user"] for user in response.data]
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertCountEqual(response_data_ids, expected_response_data_ids)
+        for user in response.data:
+            self.assertEqual(user["type"], "customer")
+
+    def test_get_customer_profiles_list_without_auth(self):
+        url = reverse("customer-profiles")
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
